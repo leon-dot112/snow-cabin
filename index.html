@@ -1437,7 +1437,7 @@ function preloadCabin2() {                            // 标题画面时就在�
   if (raw.indexOf(RENDERER_SRC) > 0) raw = raw.replace(RENDERER_SRC, 'new Yv({antialias:!1,powerPreference:"high-performance",preserveDrawingBuffer:!1})');
   // 同一首歌不要重复设置 audio.src：否则会丢掉预加载进度和已经定好的 48s 播放位置（相对/绝对 URL 视为同一首）
   const SAME_SRC = 'if (audio.src !== tracks[current].url) audio.src = tracks[current].url;';
-  if (raw.indexOf(SAME_SRC) > 0) raw = raw.replace(SAME_SRC, 'if (audio.src !== new URL(tracks[current].url, location.href).href) audio.src = tracks[current].url;');
+  if (raw.indexOf(SAME_SRC) > 0) raw = raw.replace(SAME_SRC, 'if (audio.src !== new URL(tracks[current].url, document.baseURI).href) audio.src = tracks[current].url;');
   const gk = raw.indexOf('Gp();\n/*RP-MODULE*/');   // 在内景主循环首次启动前注入优化块
   if (gk > 0) raw = raw.slice(0, gk) + CABIN2_OPT + raw.slice(gk);
   const i = raw.indexOf(MB), j = raw.lastIndexOf(ME);
@@ -7058,6 +7058,7 @@ void main() {
     hideBetween(cp);
   }
   function setZoom(v) {
+    if (!v) closePanel();
     if (zoom.on === v) return;
     zoom.on = v;
     if (v) applyView(); else restoreHidden();
